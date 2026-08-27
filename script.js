@@ -260,3 +260,39 @@ revealElements.forEach(element => {
     revealObserver.observe(element);
 
 });
+
+
+
+/* =====================================================
+   PROJECT CATEGORY FILTER
+===================================================== */
+
+const filterButtons = document.querySelectorAll(".filter-btn");
+const projectCards = document.querySelectorAll(".project-card");
+
+if (filterButtons.length > 0 && projectCards.length > 0) {
+    filterButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            filterButtons.forEach(btn => btn.classList.remove("active"));
+            button.classList.add("active");
+
+            const filterValue = button.getAttribute("data-filter");
+
+            projectCards.forEach(card => {
+                const categories = card.getAttribute("data-category") || "";
+
+                if (filterValue === "all" || categories.includes(filterValue)) {
+                    card.classList.remove("hide");
+                    card.style.opacity = "0";
+                    card.style.transform = "scale(0.95)";
+                    setTimeout(() => {
+                        card.style.opacity = "1";
+                        card.style.transform = "scale(1)";
+                    }, 50);
+                } else {
+                    card.classList.add("hide");
+                }
+            });
+        });
+    });
+}

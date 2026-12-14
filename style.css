@@ -3202,3 +3202,45 @@ img {
         max-width: 100%;
     }
 }
+/* Profile Image Circle */
+.home-img {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 30px auto;
+}
+
+.home-img img {
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center;
+    
+    border: 6px solid transparent;
+    background: linear-gradient(#081b29, #081b29) padding-box,
+                linear-gradient(135deg, #00c6ff, #0072ff) border-box;
+
+    box-shadow: 
+        0 0 15px rgba(0, 198, 255, 0.4),
+        0 0 30px rgba(0, 114, 255, 0.2);
+
+    display: block;
+}
+
+/* Mobile Responsive */
+@media screen and (max-width: 768px) {
+    .home-img img {
+        width: 280px;
+        height: 280px;
+        border-width: 6px;
+    }
+}
+
+/* Small Mobile */
+@media screen and (max-width: 480px) {
+    .home-img img {
+        width: 250px;
+        height: 250px;
+    }
+}

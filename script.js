@@ -296,3 +296,144 @@ if (filterButtons.length > 0 && projectCards.length > 0) {
         });
     });
 }
+
+const canvas = document.getElementById("particleCanvas");
+const ctx = canvas.getContext("2d");
+
+const photo = new Image();
+photo.src = "image/profile.jpeg";
+
+const PARTICLE_SIZE = 3;
+const GAP = 4;
+
+let particles = [];
+let photoWidth = 0;
+let photoHeight = 0;
+let animationStart = performance.now();
+
+function setupParticles() {
+    const maxWidth = 400;
+    const scale = Math.min(1, maxWidth / photo.naturalWidth);
+
+    photoWidth = Math.round(photo.naturalWidth * scale);
+    photoHeight = Math.round(
+        photo.naturalHeight * scale
+    );
+
+    canvas.width = photoWidth;
+    canvas.height = photoHeight;
+
+    const tempCanvas = document.createElement("canvas");
+    tempCanvas.width = photoWidth;
+    tempCanvas.height = photoHeight;
+
+    const tempCtx = tempCanvas.getContext("2d");
+    tempCtx.drawImage(photo, 0, 0, photoWidth, photoHeight);
+
+    const pixels = tempCtx.getImageData(
+        0, 0, photoWidth, photoHeight
+    ).data;
+
+    particles = [];
+
+    for (let y = 0; y < photoHeight; y += GAP) {
+        for (let x = 0; x < photoWidth; x += GAP) {
+            const index = (y * photoWidth + x) * 4;
+
+            // Transparent background remains invisible
+            if (alpha < 100) continue;
+
+            const color = `rgba(
+                ${pixels[index]},
+                ${pixels[index + 1]},
+                ${pixels[index + 2]},
+                ${alpha / 255}
+            )`;
+
+            particles.push({
+                x,
+                y,
+                color,
+                delay: (y / photoHeight) * 1200,
+                randomX: (Math.random() - 0.5) * 180,
+                randomY: -80 - Math.random() * 250,
+                size: PARTICLE_SIZE
+            });
+        }
+    }
+
+    animationStart = performance.now();
+    requestAnimationFrame(animate);
+}
+
+function animate(now) {
+    const elapsed = (now - animationStart) % 7000;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    /*
+      0–2.2 seconds: particles assemble top to bottom
+      2.2–4.2 seconds: full photo remains visible
+      4.2–5.5 seconds: photo dissolves into particles
+      5.5–7 seconds: particles prepare to reassemble
+    */
+
+    if (elapsed >= 2200 && elapsed < 4200) {
+        // Show the complete original transparent photo
+        ctx.drawImage(photo, 0, 0, photoWidth, photoHeight);
+    } else {
+        particles.forEach(p => {
+            let x, y, opacity = 1;
+
+            if (elapsed < 2200) {
+                // Assemble from top to bottom
+                const progress = Math.max(
+                    0,
+                    Math.min(1, (elapsed - p.delay) / 800)
+                );
+
+                const eased = 1 - Math.pow(1 - progress, 3);
+
+                x = p.x + p.randomX * (1 - eased);
+                y = p.y + p.randomY * (1 - eased);
+
+                opacity = progress;
+            } else {
+                // Dissolve and scatter downward
+                const progress = Math.min(
+                    1,
+                    (elapsed - 4200) / 1300
+                );
+
+                x = p.x + p.randomX * progress;
+                y = p.y + (80 + Math.random() * 100) * progress;
+
+                opacity = 1 - progress;
+            }
+
+            if (opacity <= 0) return;
+
+            ctx.globalAlpha = opacity;
+            ctx.fillStyle = p.color;
+
+            ctx.fillRect(
+                x,
+                y,
+                p.size,
+                p.size
+            );
+        });
+
+        ctx.globalAlpha = 1;
+    }
+
+    requestAnimationFrame(animate);
+}
+
+photo.onload = setupParticles;
+
+photo.onerror = () => {
+    console.error(
+        "Photo nahi mili. Check karo: image/profile.jpeg"
+    );
+};
